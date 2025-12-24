@@ -1,0 +1,85 @@
+/* Isekai Theme Design System */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600&family=Orbitron:wght@400;700&display=swap');
+
+:root {
+  /* Colors */
+  --bg-void: #050508;
+  --bg-abyss: #0a0a12;
+  --bg-surface: rgba(20, 20, 35, 0.6);
+  
+  --color-mana: #00f0ff;
+  --color-magic: #bd00ff;
+  --color-gold: #ffd700;
+  --color-danger: #ff0055;
+  
+  --text-main: #e0e0ff;
+  --text-muted: #8a8a9b;
+  
+  /* Effects */
+  --glow-mana: 0 0 10px rgba(0, 240, 255, 0.5);
+  --glow-magic: 0 0 10px rgba(189, 0, 255, 0.5);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+  --glass-bg: backdrop-filter: blur(10px);
+  
+  /* Fonts */
+  --font-display: 'Orbitron', sans-serif; /* Sci-Fi/Magic HUD */
+  --font-fantasy: 'Cinzel', serif; /* Ancient Text */
+  --font-body: 'Inter', sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: var(--bg-void);
+  background-image: 
+    radial-gradient(circle at 10% 20%, rgba(0, 240, 255, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 90% 80%, rgba(189, 0, 255, 0.05) 0%, transparent 20%);
+  color: var(--text-main);
+  font-family: var(--font-body);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-display);
+  color: white;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+a {
+  color: var(--color-mana);
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+
+a:hover {
+  text-shadow: var(--glow-mana);
+  color: #fff;
+}
+
+button {
+  font-family: var(--font-display);
+  cursor: pointer;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-abyss);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-mana);
+}
