@@ -8,7 +8,7 @@ const HallOfFame = ({ onBack }) => {
     useEffect(() => {
         const fetchHallOfFame = async () => {
             try {
-                const { data, error } = await supabase.from('hall_of_fame').select('*');
+                const { data, error } = await supabase.from('leaderboard').select('*');
                 if (error) throw error;
                 setHeroes(data);
             } catch (error) {
@@ -157,16 +157,16 @@ const HallOfFame = ({ onBack }) => {
                             const zIndex = idx === 0 ? 10 : 1;
 
                             return (
-                                <div key={hero.hero_name} style={{ ...styles.podiumCard, height: height, transform: `scale(${scale})`, zIndex: zIndex, borderTop: `4px solid ${idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32'}` }}>
+                                <div key={hero.username} style={{ ...styles.podiumCard, height: height, transform: `scale(${scale})`, zIndex: zIndex, borderTop: `4px solid ${idx === 0 ? '#FFD700' : idx === 1 ? '#C0C0C0' : '#CD7F32'}` }}>
 
                                     <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>
                                         {idx === 0 ? '🥇' : idx === 1 ? '🥈' : '🥉'}
                                     </div>
-                                    <div style={styles.heroName}>{hero.hero_name}</div>
-                                    <div style={styles.heroTitle}>{getTitle(hero.total_spent)}</div>
-                                    <div style={styles.spending}>🪙 {hero.total_spent}</div>
+                                    <div style={styles.heroName}>{hero.username}</div>
+                                    <div style={styles.heroTitle}>Level {hero.level} {hero.rank}</div>
+                                    <div style={styles.spending}>🪙 {hero.gold}</div>
                                     <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 'auto' }}>
-                                        {hero.contracts_signed} Missions
+                                        Rank: {hero.rank}
                                     </div>
                                 </div>
                             );
@@ -177,14 +177,14 @@ const HallOfFame = ({ onBack }) => {
                     <div style={styles.list}>
                         <h3 style={{ fontFamily: 'var(--font-display)', borderBottom: '1px solid var(--color-mana)', paddingBottom: '0.5rem' }}>Honorable Mentions</h3>
                         {rest.map((hero, index) => (
-                            <div key={hero.hero_name} style={styles.listItem}>
+                            <div key={hero.username} style={styles.listItem}>
                                 <div style={{ display: 'flex', alignItems: 'center' }}>
                                     <span style={styles.rank}>#{index + 4}</span>
-                                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '1.1rem' }}>{hero.hero_name}</span>
+                                    <span style={{ fontFamily: 'var(--font-body)', fontSize: '1.1rem' }}>{hero.username}</span>
                                 </div>
                                 <div style={{ display: 'flex', gap: '2rem', alignItems: 'center' }}>
-                                    <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>{getTitle(hero.total_spent)}</span>
-                                    <span style={{ color: 'var(--color-gold)', fontWeight: 'bold' }}>🪙 {hero.total_spent}</span>
+                                    <span style={{ fontSize: '0.9rem', color: 'var(--text-muted)' }}>Lvl {hero.level}</span>
+                                    <span style={{ color: 'var(--color-gold)', fontWeight: 'bold' }}>🪙 {hero.gold}</span>
                                 </div>
                             </div>
                         ))}

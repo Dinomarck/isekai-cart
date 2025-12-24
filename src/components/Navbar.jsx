@@ -1,6 +1,14 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 
-const Navbar = ({ cartCount = 0, userName, onCartClick, onLogout, onHistoryClick, onHallOfFameClick }) => {
+const Navbar = ({ cartCount = 0, userName, userStats, onCartClick, onLogout, onHistoryClick, onHallOfFameClick, onUnset, currentView, onViewChange, onRankClick, onChangelogClick, language, setLanguage, t }) => {
+    const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
+
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth < 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
     const styles = {
         nav: {
             position: 'sticky',
@@ -9,8 +17,8 @@ const Navbar = ({ cartCount = 0, userName, onCartClick, onLogout, onHistoryClick
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
-            padding: '1rem 2rem',
-            background: 'rgba(10, 10, 18, 0.8)', // Darker tint for readability
+            padding: isMobile ? '0.5rem 1rem' : '1rem 2rem', // Compact padding
+            background: 'rgba(10, 10, 18, 0.95)', // More opaque for mobile readibility
             backdropFilter: 'blur(12px)',
             borderBottom: '1px solid var(--color-mana)',
             boxShadow: '0 4px 30px rgba(0, 0, 0, 0.5)',
@@ -18,11 +26,11 @@ const Navbar = ({ cartCount = 0, userName, onCartClick, onLogout, onHistoryClick
         leftSection: {
             display: 'flex',
             alignItems: 'center',
-            gap: '2rem',
+            gap: isMobile ? '0.5rem' : '2rem',
         },
         logo: {
             fontFamily: 'var(--font-fantasy)',
-            fontSize: '1.8rem',
+            fontSize: isMobile ? '1.5rem' : '1.8rem',
             color: 'white',
             textShadow: '0 0 10px var(--color-mana)',
             letterSpacing: '2px',
@@ -31,35 +39,60 @@ const Navbar = ({ cartCount = 0, userName, onCartClick, onLogout, onHistoryClick
             alignItems: 'center',
             gap: '0.5rem',
         },
-        logoIcon: {
-            color: 'var(--color-mana)',
+        logoText: {
+            display: isMobile ? 'none' : 'inline', // Hide text on mobile
         },
-        userWelcome: {
-            color: 'var(--text-muted)',
-            fontFamily: 'var(--font-body)',
-            fontSize: '0.9rem',
-            borderLeft: '1px solid rgba(255,255,255,0.2)',
-            paddingLeft: '1rem',
+        statsContainer: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: isMobile ? '0.5rem' : '1.5rem',
+            marginRight: isMobile ? '0.5rem' : '2rem',
+            fontFamily: 'var(--font-display)',
+            fontSize: isMobile ? '0.75rem' : '0.9rem',
         },
-        cartContainer: {
-            position: 'relative',
-            cursor: 'pointer',
-            color: 'var(--color-mana)',
-            fontSize: '1.5rem',
-            transition: 'all 0.3s ease',
-        },
-        badge: {
-            position: 'absolute',
-            top: '-8px',
-            right: '-8px',
-            background: 'var(--color-danger)',
+        statItem: {
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.3rem',
             color: 'white',
-            fontSize: '0.8rem',
+            background: 'rgba(255,255,255,0.05)',
+            padding: isMobile ? '2px 8px' : '4px 12px',
+            borderRadius: '20px',
+            border: '1px solid rgba(255,255,255,0.1)',
+        },
+        gold: {
+            color: 'var(--color-gold)',
             fontWeight: 'bold',
-            padding: '2px 6px',
-            borderRadius: '50%',
-            border: '1px solid white',
-            boxShadow: '0 0 5px var(--color-danger)',
+        },
+        hpBar: {
+            width: isMobile ? '50px' : '100px', // Smaller bar on mobile
+            height: '8px',
+            background: '#333',
+            borderRadius: '4px',
+            overflow: 'hidden',
+            position: 'relative',
+        },
+        hpFill: {
+            height: '100%',
+            background: 'linear-gradient(90deg, #ff4444, #ff0000)',
+            width: userStats ? `${(userStats.hp_current / userStats.hp_max) * 100}%` : '100%',
+            transition: 'width 0.5s ease',
+        },
+        navBtn: (active) => ({
+            background: 'transparent',
+            border: 'none',
+            color: active ? 'var(--color-gold)' : 'var(--text-muted)',
+            fontFamily: 'var(--font-display)',
+            cursor: 'pointer',
+            fontSize: '1.2rem',
+            fontWeight: active ? 'bold' : 'normal',
+            padding: '4px',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.2rem'
+        }),
+        iconOnly: {
+            fontSize: '1.4rem'
         }
     };
 
@@ -67,68 +100,127 @@ const Navbar = ({ cartCount = 0, userName, onCartClick, onLogout, onHistoryClick
         <nav style={styles.nav}>
             <div style={styles.leftSection}>
                 <div style={styles.logo}>
-                    <span style={styles.logoIcon}>✦</span> ISEKAI CART
+                    <span style={{ color: 'var(--color-mana)' }}>✦</span>
+                    <span style={styles.logoText}>ISEKAI CART</span>
                 </div>
+
                 {userName && (
-                    <div style={styles.userWelcome}>
-                        Welcome, Adventurer <strong>{userName}</strong>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: isMobile ? '0.5rem' : '1rem' }}>
+                        {/* Navigation Buttons: Icons on Mobile */}
                         <button
-                            onClick={onHallOfFameClick}
-                            title="Hall of Fame"
-                            style={{
-                                background: 'transparent',
-                                border: 'none',
-                                fontSize: '1.2rem',
-                                marginLeft: '1rem',
-                                cursor: 'pointer',
-                                transition: 'transform 0.2s',
-                            }}
-                            onMouseEnter={e => e.target.style.transform = 'scale(1.2)'}
-                            onMouseLeave={e => e.target.style.transform = 'scale(1)'}
+                            onClick={() => onViewChange('shop')}
+                            style={styles.navBtn(currentView === 'shop')}
+                            title={t?.NAV_SHOP}
                         >
-                            🏆
+                            {isMobile ? '🛒' : t?.NAV_SHOP || "SHOP"}
                         </button>
+                        <button
+                            onClick={() => onViewChange('guild')}
+                            style={styles.navBtn(currentView === 'guild')}
+                            title={t?.NAV_GUILD}
+                        >
+                            {isMobile ? '🛡️' : t?.NAV_GUILD || "GUILD"}
+                        </button>
+
+                        {!isMobile && (
+                            <div style={{
+                                color: 'var(--text-muted)',
+                                fontFamily: 'var(--font-body)',
+                                fontSize: '0.9rem',
+                                borderLeft: '1px solid rgba(255,255,255,0.2)',
+                                paddingLeft: '1rem',
+                                marginLeft: '1rem' // Added spacing
+                            }}>
+                                Welcome, <strong>{userName}</strong>
+                            </div>
+                        )}
+                    </div>
+                )}
+            </div>
+
+            {/* Right Section: Stats & Utility */}
+            <div style={{ display: 'flex', alignItems: 'center' }}>
+                {userName && userStats && (
+                    <div
+                        style={{ ...styles.statsContainer, cursor: 'pointer' }}
+                        onClick={onRankClick}
+                        title="Character Sheet"
+                    >
+                        {!isMobile && (
+                            <div style={styles.statItem} title="Rank">
+                                <span style={{ color: 'var(--color-mana)' }}>{userStats.rank}</span>
+                            </div>
+                        )}
+
+                        <div style={styles.statItem} title="Health Points">
+                            <span>❤️</span>
+                            <div style={styles.hpBar}>
+                                <div style={styles.hpFill} />
+                            </div>
+                            {!isMobile && <span style={{ fontSize: '0.8rem' }}>{userStats.hp_current}</span>}
+                        </div>
+
+                        <div style={styles.statItem} title="Gold">
+                            <span>🪙</span>
+                            <span style={styles.gold}>{userStats.gold}</span>
+                        </div>
+                    </div>
+                )}
+
+                {/* Utilities: History & Logout */}
+                {userName && (
+                    <div style={{ display: 'flex', gap: isMobile ? '0.8rem' : '1rem', alignItems: 'center' }}>
                         <button
                             onClick={onHistoryClick}
                             style={{
                                 background: 'transparent',
-                                border: 'none',
-                                color: 'var(--color-mana)',
-                                marginLeft: '1rem',
+                                border: '1px solid var(--color-mana)',
+                                borderRadius: '50%',
+                                width: '40px',
+                                height: '40px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
                                 cursor: 'pointer',
-                                fontSize: '0.9rem',
-                                fontFamily: 'var(--font-display)',
-                                textDecoration: 'underline',
+                                fontSize: '1.2rem',
+                                color: 'white',
+                                transition: 'all 0.2s'
                             }}
+                            title="History"
                         >
-                            My Contracts
+                            📜
                         </button>
+
                         <button
                             onClick={onLogout}
                             style={{
                                 background: 'transparent',
-                                border: '1px solid rgba(255,255,255,0.3)',
-                                color: 'var(--text-muted)',
-                                marginLeft: '1rem',
-                                padding: '2px 8px',
-                                borderRadius: '4px',
+                                border: '1px solid var(--color-danger)',
+                                borderRadius: '50%',
+                                width: '40px',
+                                height: '40px',
+                                display: 'flex',
+                                justifyContent: 'center',
+                                alignItems: 'center',
                                 cursor: 'pointer',
-                                fontSize: '0.8rem',
-                                fontFamily: 'var(--font-body)',
+                                fontSize: '1.2rem',
+                                color: 'var(--color-danger)',
+                                transition: 'all 0.2s',
                             }}
-                            onMouseEnter={e => { e.target.style.color = 'var(--color-danger)'; e.target.style.borderColor = 'var(--color-danger)'; }}
-                            onMouseLeave={e => { e.target.style.color = 'var(--text-muted)'; e.target.style.borderColor = 'rgba(255,255,255,0.3)'; }}
+                            title="Logout"
                         >
-                            EXIT
+                            🚪
                         </button>
                     </div>
                 )}
+
+                {/* Cart - Always Visible */}
+                <div style={{ ...styles.cartContainer, marginLeft: '1rem' }} onClick={onCartClick}>
+                    🛒
+                    <span style={styles.badge}>{cartCount}</span>
+                </div>
             </div>
-            <div style={styles.cartContainer} onClick={onCartClick}>
-                🛒
-                <span style={styles.badge}>{cartCount}</span>
-            </div>
-        </nav>
+        </nav >
     );
 };
 

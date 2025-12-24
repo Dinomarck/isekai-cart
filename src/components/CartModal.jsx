@@ -1,6 +1,6 @@
 import React from 'react';
 
-const CartModal = ({ isOpen, onClose, cartItems, totalGold, onCheckout }) => {
+const CartModal = ({ isOpen, onClose, cartItems, totalGold, onCheckout, onRemove }) => {
     if (!isOpen) return null;
 
     const styles = {
@@ -130,6 +130,20 @@ const CartModal = ({ isOpen, onClose, cartItems, totalGold, onCheckout }) => {
                                     <h4 style={styles.itemName}>{item.name}</h4>
                                     <div style={styles.itemPrice}>🪙 {item.price}</div>
                                 </div>
+                                <button
+                                    onClick={() => onRemove(index)}
+                                    style={{
+                                        background: 'transparent',
+                                        border: '1px solid #ff4444',
+                                        color: '#ff4444',
+                                        borderRadius: '4px',
+                                        cursor: 'pointer',
+                                        padding: '0 8px',
+                                        marginLeft: 'auto'
+                                    }}
+                                >
+                                    🗑️
+                                </button>
                             </div>
                         ))
                     )}

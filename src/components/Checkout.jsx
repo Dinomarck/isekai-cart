@@ -1,14 +1,20 @@
 import React, { useState } from 'react';
 
-const Checkout = ({ heroName, totalGold, onConfirm, onCancel }) => {
+import { supabase } from '../supabaseClient';
+
+const Checkout = ({ heroName, totalGold, onConfirm, onCancel, onDamage }) => {
     const [formData, setFormData] = useState({
         guild: '',
         realm: 'Capital',
         shipping: 'dragon'
     });
 
-    const handleSubmit = (e) => {
+
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+
+
         onConfirm(formData);
     };
 
@@ -180,6 +186,8 @@ const Checkout = ({ heroName, totalGold, onConfirm, onCancel }) => {
                         </label>
                     </div>
                 </div>
+
+
 
                 <div style={styles.total}>
                     Total Due: 🪙 {formData.shipping === 'teleport' ? totalGold + 50 : totalGold}
